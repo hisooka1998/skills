@@ -78,3 +78,13 @@ def generate(items):
 
 if __name__ == '__main__':
     generate(json.loads((base/'skills.json').read_text(encoding='utf8')))
+    # Isolate preview frames from earlier cached deployments.
+    import hashlib
+    check = out / 'checks/mobile.html'
+    source = check.read_text(encoding='utf8')
+    for route in ('/', '/majlis-al-mustasharin/'):
+        page_file = out / route.strip('/') / 'index.html'
+        if page_file.exists():
+            revision = hashlib.sha256(page_file.read_bytes()).hexdigest()[:12]
+            source = source.replace(f'src="{route}"',f'src="{route}?preview={revision}"')
+    check.write_text(source,encoding='utf8')
